@@ -1,1 +1,433 @@
 @import "tailwindcss";
+
+/* ─── Theme Configuration (Tailwind v4) ─────────────────────────── */
+@theme {
+  --font-sans: "Roboto Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-slate-950: #020617;
+  --color-slate-900: #0f172a;
+  --color-slate-800: #1e293b;
+  --color-slate-700: #334155;
+  --color-slate-600: #475569;
+  --color-slate-500: #64748b;
+  --color-slate-400: #94a3b8;
+  --color-slate-300: #cbd5e1;
+  --color-slate-200: #e2e8f0;
+  --color-slate-100: #f1f5f9;
+  --color-indigo-500: #6366f1;
+  --color-indigo-400: #818cf8;
+}
+
+/* ─── Base Styles ───────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Roboto Mono", ui-monospace, SFMono-Regular, monospace;
+  background: var(--color-slate-950);
+  color: var(--color-slate-200);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+#app {
+  display: flex;
+  height: 100dvh;
+  width: 100vw;
+}
+
+/* ─── Scrollbar ─────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-slate-700);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-slate-600);
+}
+
+/* ─── Sidebar ───────────────────────────────────────────────────── */
+#sidebar {
+  background: var(--color-slate-900);
+  width: 288px;
+}
+
+/* ─── Conversation Items ────────────────────────────────────────── */
+.conversation-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  color: var(--color-slate-400);
+}
+
+.conversation-item:hover {
+  background: var(--color-slate-800);
+  color: var(--color-slate-200);
+}
+
+.conversation-item.active {
+  background: var(--color-slate-800);
+  color: var(--color-slate-100);
+  border: 1px solid var(--color-slate-700);
+  padding: 9px 11px;
+}
+
+.conversation-item .conv-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversation-item .conv-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--color-slate-500);
+}
+
+.conversation-item .conv-model {
+  background: var(--color-slate-700);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+/* ─── Messages ──────────────────────────────────────────────────── */
+#messages-container {
+  scroll-behavior: smooth;
+}
+
+.message {
+  display: flex;
+  gap: 12px;
+  max-width: 768px;
+  margin: 0 auto;
+  padding: 8px 0;
+  animation: message-in 0.2s ease-out;
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.message-avatar {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.message-user .message-avatar {
+  background: var(--color-indigo-500);
+  color: white;
+}
+
+.message-assistant .message-avatar {
+  background: var(--color-slate-700);
+  color: var(--color-slate-300);
+}
+
+.message-content {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-slate-200);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.message-content p {
+  margin: 0 0 8px;
+}
+
+.message-content p:last-child {
+  margin-bottom: 0;
+}
+
+.message-content code {
+  background: var(--color-slate-800);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: "Roboto Mono", monospace;
+  color: var(--color-indigo-400);
+}
+
+.message-content pre {
+  background: var(--color-slate-800);
+  border: 1px solid var(--color-slate-700);
+  border-radius: 8px;
+  padding: 12px 16px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+
+.message-content pre code {
+  background: none;
+  padding: 0;
+  color: var(--color-slate-100);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.message-content strong {
+  color: var(--color-slate-100);
+  font-weight: 600;
+}
+
+.message-content em {
+  color: var(--color-slate-300);
+}
+
+.message-content a {
+  color: var(--color-indigo-400);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s;
+}
+
+.message-content a:hover {
+  color: var(--color-indigo-300);
+}
+
+.message-content br {
+  display: block;
+  content: "";
+  margin: 4px 0;
+}
+
+/* ─── Empty State ───────────────────────────────────────────────── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: 100%;
+  padding: 40px 24px;
+  animation: message-in 0.3s ease-out;
+}
+
+.empty-state .empty-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--color-slate-800);
+  border: 1px solid var(--color-slate-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-slate-500);
+  margin-bottom: 20px;
+}
+
+.empty-state h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-slate-200);
+  margin: 0 0 8px;
+}
+
+.empty-state p {
+  font-size: 13px;
+  color: var(--color-slate-500);
+  margin: 0 0 24px;
+  max-width: 320px;
+}
+
+.quick-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.quick-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--color-slate-700);
+  background: var(--color-slate-800);
+  color: var(--color-slate-300);
+  font-size: 12px;
+  font-family: "Roboto Mono", monospace;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.quick-action-btn:hover {
+  background: var(--color-slate-700);
+  border-color: var(--color-slate-600);
+  color: var(--color-slate-100);
+}
+
+.quick-action-btn:active {
+  transform: scale(0.98);
+}
+
+/* ─── Textarea ──────────────────────────────────────────────────── */
+#message-input {
+  font-family: "Roboto Mono", monospace;
+}
+
+#message-input::placeholder {
+  color: var(--color-slate-500);
+  font-size: 13px;
+}
+
+/* ─── Settings Modal ────────────────────────────────────────────── */
+#settings-modal {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  opacity: 0;
+  transform: scale(0.95);
+  pointer-events: none;
+}
+
+#settings-modal.show {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+#settings-modal.show > div {
+  pointer-events: auto;
+}
+
+/* ─── Select Styling ────────────────────────────────────────────── */
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 32px;
+}
+
+select optgroup {
+  background: var(--color-slate-800);
+  color: var(--color-slate-400);
+  font-style: normal;
+  font-size: 12px;
+}
+
+select option {
+  background: var(--color-slate-800);
+  color: var(--color-slate-100);
+  padding: 4px 8px;
+}
+
+/* ─── Focus Visible ─────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--color-indigo-500);
+  outline-offset: 2px;
+}
+
+/* ─── Streaming Cursor ─────────────────────────────────────────── */
+.streaming-cursor {
+  display: inline-block;
+  animation: blink-cursor 0.8s step-end infinite;
+  color: var(--color-indigo-400);
+  font-size: 14px;
+  line-height: 1;
+}
+
+@keyframes blink-cursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* ─── Delete Button on Conversation Hover ─────────────────────── */
+.conversation-item {
+  position: relative;
+}
+
+.conversation-delete {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: var(--color-slate-700);
+  color: var(--color-slate-400);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  padding: 0;
+}
+
+.conversation-item:hover .conversation-delete {
+  opacity: 1;
+}
+
+.conversation-delete:hover {
+  background: var(--color-red-500);
+  color: white;
+}
+
+/* ─── Responsive ────────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  #sidebar {
+    width: 280px;
+  }
+
+  .empty-state h2 {
+    font-size: 16px;
+  }
+
+  .quick-actions {
+    flex-direction: column;
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .quick-action-btn {
+    justify-content: center;
+  }
+}
+
+/* ─── Utility ───────────────────────────────────────────────────── */
+.hidden {
+  display: none !important;
+}

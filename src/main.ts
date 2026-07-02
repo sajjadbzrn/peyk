@@ -1,5 +1,4 @@
 import "./style.css";
+import { init } from "./app.ts";
 
-document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
-<p class="text-center">Peyk</p>
-`;
+init();
