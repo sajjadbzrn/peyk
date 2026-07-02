@@ -333,13 +333,13 @@ function renderSidebarToggle(): void {
   const sidebar = el("#sidebar");
   const overlay = el("#sidebar-overlay");
   if (state.sidebarOpen) {
-    sidebar.classList.remove("-translate-x-full");
+    sidebar.classList.remove("-translate-x-full", "sidebar-collapsed");
     sidebar.classList.add("translate-x-0");
     if (window.innerWidth < 768) {
       overlay.classList.remove("hidden");
     }
   } else {
-    sidebar.classList.add("-translate-x-full");
+    sidebar.classList.add("-translate-x-full", "sidebar-collapsed");
     sidebar.classList.remove("translate-x-0");
     overlay.classList.add("hidden");
   }

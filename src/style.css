@@ -70,6 +70,26 @@ body {
 #sidebar {
   background: var(--color-slate-900);
   width: 288px;
+  transition:
+    width 0.3s ease,
+    transform 0.3s ease,
+    padding 0.3s ease,
+    border 0.3s ease;
+  overflow: hidden;
+  min-width: 0;
+}
+
+#sidebar.sidebar-collapsed {
+  width: 0 !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  overflow: hidden !important;
+}
+
+#sidebar.sidebar-collapsed > * {
+  opacity: 0;
+  transition: opacity 0.15s ease;
 }
 
 /* ─── Conversation Items ────────────────────────────────────────── */
