@@ -6,7 +6,7 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Peyk - A modern AI chat application powered by OpenRouter" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#907ad6" />
 
     <!-- Google Fonts: Roboto Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,7 +25,7 @@
         <!-- Sidebar Header -->
         <div class="sidebar-header flex items-center justify-between px-4 py-3 border-b border-slate-700/50">
           <div class="flex items-center gap-2.5">
-            <div class="w-7 h-7 rounded-lg bg-indigo-500 flex items-center justify-center">
+            <div class="w-7 h-7 rounded-lg bg-brand-500">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
               </svg>
@@ -80,8 +80,7 @@
               </svg>
             </button>
             <h1 id="chat-header-title" class="text-sm font-medium text-slate-200">New Chat</h1>
-          </div>
-          <span id="model-badge" class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-medium"></span>
+          </div>            <span id="model-badge" class="text-xs px-2.5 py-1 rounded-full bg-brand-500/10 text-brand-400 border border-brand-500/20 font-medium"></span>
         </header>
 
         <!-- Messages Container -->
@@ -92,15 +91,14 @@
         <!-- Input Area -->
         <div class="input-area border-t border-slate-700/50 bg-slate-900/60 backdrop-blur-sm">
           <div class="max-w-4xl mx-auto px-4 py-3">
-            <div class="relative flex items-end gap-2 bg-slate-800/80 rounded-xl border border-slate-700/50 focus-within:border-indigo-500/50 focus-within:ring-1 focus-within:ring-indigo-500/20 transition-all">
+            <div class="relative flex items-end gap-2 bg-slate-800/80 rounded-xl border border-slate-700/50 focus-within:border-brand-500/50 focus-within:ring-1 focus-within:ring-brand-500/20 transition-all">
               <textarea
                 id="message-input"
                 rows="1"
-                placeholder="Type a message... (Cmd+K to focus)"
-                class="flex-1 bg-transparent text-slate-100 placeholder-slate-500 resize-none outline-none px-4 py-3 text-sm leading-relaxed max-h-[200px]"
+                placeholder="Type a message... (Cmd+K to focus)"                  class="flex-1 bg-transparent text-slate-100 placeholder-slate-500 resize-none outline-none px-4 py-3 text-sm leading-relaxed max-h-[200px]"
               ></textarea>
               <div class="flex items-center gap-1 px-2 pb-2">
-                <button id="send-btn" class="p-2 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed" title="Send message">
+                <button id="send-btn" class="p-2 rounded-lg text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-brand-500 hover:bg-brand-400" title="Send message">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
                   </svg>
@@ -155,7 +153,7 @@
               </div>
               <p class="text-xs text-slate-500">
                 Get your API key from
-                <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:text-indigo-300 underline underline-offset-2">openrouter.ai/keys</a>
+                <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:text-brand-300 underline underline-offset-2">openrouter.ai/keys</a>
               </p>
             </div>
 
@@ -174,7 +172,7 @@
             <button id="cancel-settings" class="px-4 py-2 rounded-lg text-sm text-slate-400 hover:text-slate-200 hover:bg-slate-700/50 transition-colors" onclick="document.getElementById('settings-close').click()">
               Cancel
             </button>
-            <button id="save-settings" class="px-4 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-medium transition-colors">
+            <button id="save-settings" class="px-4 py-2 rounded-lg text-white text-sm font-medium transition-colors bg-brand-500 hover:bg-brand-400">
               Save Settings
             </button>
           </div>

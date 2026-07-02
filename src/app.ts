@@ -120,12 +120,20 @@ function renderMessages(): void {
     .map(
       (msg, i) => `
       <div class="message message-${msg.role}${i === conv.messages.length - 1 ? " message-last" : ""}" data-id="${msg.id}">
-        <div class="message-avatar">
-          ${msg.role === "user"
-            ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`
-            : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 0 1 10 10c0 5-4 9-10 10-6-1-10-5-10-10A10 10 0 0 1 12 2z"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>`}
+        <div class="message-row">
+          ${msg.role === "assistant" ? `
+            <div class="message-avatar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a10 10 0 0 1 10 10c0 5-4 9-10 10-6-1-10-5-10-10A10 10 0 0 1 12 2z"/>
+                <path d="M8 12h8"/><path d="M12 8v8"/>
+              </svg>
+            </div>
+          ` : ""}
+          <div class="message-bubble">
+            <div class="message-content">${msg.role === "assistant" ? renderMarkdown(msg.content) : escapeHtml(msg.content)}</div>
+            <div class="message-time">${formatDate(msg.createdAt)}</div>
+          </div>
         </div>
-        <div class="message-content">${msg.role === "assistant" ? renderMarkdown(msg.content) : escapeHtml(msg.content)}</div>
       </div>
     `,
     )
@@ -398,10 +406,27 @@ async function sendMessage(content: string): Promise<void> {
   
   const container = el("#messages-container");
   
-  // Add animated cursor to the empty message
-  const cursorEl = container.querySelector(".message-last .message-content");
-  if (cursorEl) {
-    cursorEl.innerHTML = '<span class="streaming-cursor">▊</span>';
+  // Replace the empty assistant message with a typing indicator
+  const lastMsgEl = container.querySelector(".message-last");
+  if (lastMsgEl) {
+    lastMsgEl.innerHTML = `
+      <div class="typing-indicator">
+        <div class="message-avatar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a10 10 0 0 1 10 10c0 5-4 9-10 10-6-1-10-5-10-10A10 10 0 0 1 12 2z"/>
+            <path d="M8 12h8"/><path d="M12 8v8"/>
+          </svg>
+        </div>
+        <div class="typing-bubble">
+          <div class="typing-dots">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+          </div>
+          <div class="typing-status">AI is thinking...</div>
+        </div>
+      </div>
+    `;
   }
 
   // Scroll to bottom
@@ -420,6 +445,8 @@ async function sendMessage(content: string): Promise<void> {
       abortController.signal,
     );
 
+    let isFirstChunk = true;
+
     for await (const chunk of generator) {
       if (chunk.error) {
         // Remove the empty assistant message
@@ -429,11 +456,36 @@ async function sendMessage(content: string): Promise<void> {
       }
 
       if (chunk.content) {
-        assistantMsg.content += chunk.content;
-        // Update the last message in DOM directly for smooth streaming
-        const lastMsgEl = container.querySelector(".message-last .message-content");
-        if (lastMsgEl) {
-          lastMsgEl.innerHTML = renderMarkdown(assistantMsg.content);
+        // On first chunk, replace the typing indicator with the actual message
+        if (isFirstChunk) {
+          isFirstChunk = false;
+          assistantMsg.content = chunk.content;
+          const typingEl = container.querySelector(".typing-indicator");
+          if (typingEl) {
+            typingEl.outerHTML = `
+              <div class="message message-assistant message-last" data-id="${assistantMsg.id}">
+                <div class="message-row">
+                  <div class="message-avatar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 2a10 10 0 0 1 10 10c0 5-4 9-10 10-6-1-10-5-10-10A10 10 0 0 1 12 2z"/>
+                      <path d="M8 12h8"/><path d="M12 8v8"/>
+                    </svg>
+                  </div>
+                  <div class="message-bubble">
+                    <div class="message-content">${renderMarkdown(assistantMsg.content)}</div>
+                    <div class="message-time">${formatDate(assistantMsg.createdAt)}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+        } else {
+          assistantMsg.content += chunk.content;
+          // Update the last message content in DOM directly for smooth streaming
+          const msgContentEl = container.querySelector(".message-last .message-content");
+          if (msgContentEl) {
+            msgContentEl.innerHTML = renderMarkdown(assistantMsg.content);
+          }
         }
         // Auto-scroll only if user is near the bottom
         const isNearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 100;

@@ -17,7 +17,7 @@ export function sanitizeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (char) => map[char] ?? char);
 }
 
-// Simple markdown-like renderer for code blocks, bold, italic, inline code
+// Comprehensive markdown renderer with support for code blocks, tables, lists, headings, blockquotes, and more
 export function renderMarkdown(text: string): string {
   const escaped = sanitizeHtml(text);
 
@@ -26,15 +26,21 @@ export function renderMarkdown(text: string): string {
   let html = escaped.replace(
     /```(\w*)\n([\s\S]*?)```/g,
     (_, lang, code) => {
-      const langClass = lang ? ` class="language-${sanitizeHtml(lang)}"` : "";
-      const block = `<pre${langClass}><code>${code.trim()}</code></pre>`;
+      const langAttr = lang ? ` data-lang="${sanitizeHtml(lang)}"` : "";
+      const langLabel = lang
+        ? `<div class="code-lang-label">${sanitizeHtml(lang)}</div>`
+        : "";
+      const block = `<div class="code-block-wrapper">${langLabel}<pre${langAttr}><code>${code.trim()}</code></pre></div>`;
       codeBlocks.push(block);
       return `%%CODEBLOCK_${codeBlocks.length - 1}%%`;
     },
   );
 
-  // Inline code
+  // Inline code (must be before other inline formatting)
   html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+
+  // Strikethrough
+  html = html.replace(/~~([^~]+)~~/g, "<del>$1</del>");
 
   // Bold
   html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
@@ -48,7 +54,79 @@ export function renderMarkdown(text: string): string {
     '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>',
   );
 
-  // Paragraphs (double newlines) — safe now since code blocks are placeholders
+  // Images
+  html = html.replace(
+    /!\[([^\]]*)\]\(([^)]+)\)/g,
+    '<img src="$2" alt="$1" style="max-width:100%;border-radius:8px;margin:8px 0">',
+  );
+
+  // Horizontal rules
+  html = html.replace(/^---$/gm, "<hr>");
+
+  // Tables: find and extract table sections before paragraph processing
+  const tables: string[] = [];
+  html = html.replace(
+    /\n((?:\|.*?\|\n?)+)/g,
+    (match) => {
+      const lines = match.trim().split("\n");
+      if (lines.length < 2) return match;
+
+      // Check if it looks like a table (has pipes and a separator row)
+      const hasSeparator = lines.some(l => /^[\s\|\-\:]+$/.test(l) && l.includes("-"));
+      if (!hasSeparator) return match;
+
+      let tableHtml = "<table>\n";
+      let headerDone = false;
+
+      for (const row of lines) {
+        const trimmed = row.trim();
+        if (!trimmed || !trimmed.startsWith("|")) continue;
+
+        // Skip separator row
+        if (/^[\s\|\-\:]+$/.test(trimmed) && trimmed.includes("-")) continue;
+
+        const cells = trimmed
+          .split("|")
+          .filter((_, i, arr) => i > 0 && i < arr.length - 1 || arr.length === 2 && i === 0)
+          .map(c => c.trim());
+
+        if (!headerDone) {
+          tableHtml += "<thead><tr>" + cells.map(c => `<th>${c}</th>`).join("") + "</tr></thead>\n<tbody>\n";
+          headerDone = true;
+        } else {
+          tableHtml += "<tr>" + cells.map(c => `<td>${c}</td>`).join("") + "</tr>\n";
+        }
+      }
+
+      tableHtml += "</tbody>\n</table>";
+      tables.push(tableHtml);
+      return `\n%%TABLE_${tables.length - 1}%%\n`;
+    },
+  );
+
+  // Headings
+  html = html.replace(/^##### (.+)$/gm, "<h5>$1</h5>");
+  html = html.replace(/^#### (.+)$/gm, "<h4>$1</h4>");
+  html = html.replace(/^### (.+)$/gm, "<h3>$1</h3>");
+  html = html.replace(/^## (.+)$/gm, "<h2>$1</h2>");
+  html = html.replace(/^# (.+)$/gm, "<h1>$1</h1>");
+
+  // Blockquotes
+  html = html.replace(/^&gt; (.+)$/gm, "<blockquote>$1</blockquote>");
+
+  // Unordered lists
+  html = html.replace(/^[\*\-] (.+)$/gm, "<li>$1</li>");
+  html = html.replace(/(<li>.*<\/li>\n?)+/g, (match) => {
+    return "<ul>" + match + "</ul>";
+  });
+
+  // Ordered lists
+  html = html.replace(/^\d+\. (.+)$/gm, "<li value=''>$1</li>");
+  html = html.replace(/(<li value=''>.*<\/li>\n?)+/g, (match) => {
+    return "<ol>" + match.replace(/ value=''/g, "") + "</ol>";
+  });
+
+  // Paragraphs (double newlines) — safe now since code blocks/tables are placeholders
   const paragraphs = html.split(/\n\n+/);
   if (paragraphs.length > 1) {
     html = paragraphs
@@ -72,6 +150,11 @@ export function renderMarkdown(text: string): string {
   // Restore code blocks
   html = html.replace(/%%CODEBLOCK_(\d+)%%/g, (_, index) => {
     return codeBlocks[parseInt(index)] ?? "";
+  });
+
+  // Restore tables
+  html = html.replace(/%%TABLE_(\d+)%%/g, (_, index) => {
+    return tables[parseInt(index)] ?? "";
   });
 
   return html;
